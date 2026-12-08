@@ -55,3 +55,4 @@ The following modern tools are available and preferred over their traditional co
 - Use Conventional Commits: `type(scope): summary` (types: feat, fix, chore, ci, docs, refactor, perf, test, build, style, revert).
 - Do not mention Claude, Codex, or AI in commit messages, PR descriptions, or code comments. No "Generated with" trailers.
 - Prefer `--force-with-lease` over `--force` when force-pushing.
+- Run git commands that write to `.git` or use the network (`git add`, `git commit`, `git push`, `git fetch`, `git pull`) directly with `BypassSandbox: true` instead of trying sandboxed first.
