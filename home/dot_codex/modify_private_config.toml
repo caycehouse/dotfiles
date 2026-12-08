@@ -35,11 +35,17 @@
 {{- if hasKey $cfg "mcp_servers" -}}
 {{- $_ := unset (get $cfg "mcp_servers") "litellm_mcp" -}}
 {{- end -}}
-{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway" (dict
+{{- $mcpGatewayKey := onepasswordRead "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY" -}}
+{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway-ro" (dict
       "enabled" true
-      "url" "https://mcp.housefam.casa/mcp"
+      "url" "https://mcp-ro.housefam.casa/mcp"
       "http_headers" (dict
-        "Authorization" (printf "Bearer %s" (onepasswordRead "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY")))) $cfg -}}
+        "Authorization" (printf "Bearer %s" $mcpGatewayKey))) $cfg -}}
+{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway-rw" (dict
+      "enabled" true
+      "url" "https://mcp-rw.housefam.casa/mcp"
+      "http_headers" (dict
+        "Authorization" (printf "Bearer %s" $mcpGatewayKey))) $cfg -}}
 {{- /* The helper runs in the chat's working directory; the desktop app does not inherit fish environment variables. */ -}}
 {{- $cfg = setValueAtPath "mcp_servers.memini" (dict
       "url" "https://memini.housefam.casa/mcp"
