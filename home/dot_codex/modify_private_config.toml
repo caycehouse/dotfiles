@@ -36,16 +36,13 @@
 {{- if hasKey $cfg "mcp_servers" -}}
 {{- $_ := unset (get $cfg "mcp_servers") "litellm_mcp" -}}
 {{- $_ := unset (get $cfg "mcp_servers") "memini" -}}
+{{- $_ := unset (get $cfg "mcp_servers") "mcp-gateway-ro" -}}
+{{- $_ := unset (get $cfg "mcp_servers") "mcp-gateway-rw" -}}
 {{- end -}}
-{{- $mcpGatewayKey := onepasswordRead "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY" -}}
-{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway-ro" (dict
+{{- $mcpGatewayHelper := joinPath .chezmoi.homeDir ".codex/mcp-gateway-headers.py" -}}
+{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway" (dict
       "enabled" true
-      "url" "https://mcp-ro.housefam.casa/mcp"
-      "http_headers" (dict
-        "Authorization" (printf "Bearer %s" $mcpGatewayKey))) $cfg -}}
-{{- $cfg = setValueAtPath "mcp_servers.mcp-gateway-rw" (dict
-      "enabled" true
-      "url" "https://mcp-rw.housefam.casa/mcp"
-      "http_headers" (dict
-        "Authorization" (printf "Bearer %s" $mcpGatewayKey))) $cfg -}}
+      "url" "https://mcp.housefam.casa/mcp"
+      "default_tools_approval_mode" "writes"
+      "http_headers_helper" (printf "'%s'" (replace "'" "'\"'\"'" $mcpGatewayHelper))) $cfg -}}
 {{- toToml $cfg -}}

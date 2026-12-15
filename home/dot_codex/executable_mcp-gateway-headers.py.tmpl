@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+import json
+import subprocess
+import sys
+
+result = subprocess.run(
+    [{{ lookPath "op" | default "op" | toJson }}, "read", "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY"],
+    capture_output=True,
+    text=True,
+)
+token = result.stdout.strip()
+if result.returncode or not token:
+    sys.exit("Could not read the MCP gateway token from 1Password.")
+
+print(json.dumps({"Authorization": f"Bearer {token}"}))
