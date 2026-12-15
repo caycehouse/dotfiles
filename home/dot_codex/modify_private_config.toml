@@ -7,9 +7,6 @@
       "metrics_exporter" "none"
       "trace_exporter" "none"
       "log_user_prompt" false) $cfg -}}
-{{- if hasKey $cfg "plugins" -}}
-{{- $_ := unset (get $cfg "plugins") "memini@memini" -}}
-{{- end -}}
 {{- $cfg = setValueAtPath (list "mcp_servers" "godot-ai") (dict
       "command" "/opt/homebrew/bin/uvx"
       "args" (list
@@ -33,12 +30,6 @@
       "enabled" true
       "startup_timeout_sec" 60
       "tool_timeout_sec" 360) $cfg -}}
-{{- if hasKey $cfg "mcp_servers" -}}
-{{- $_ := unset (get $cfg "mcp_servers") "litellm_mcp" -}}
-{{- $_ := unset (get $cfg "mcp_servers") "memini" -}}
-{{- $_ := unset (get $cfg "mcp_servers") "mcp-gateway-ro" -}}
-{{- $_ := unset (get $cfg "mcp_servers") "mcp-gateway-rw" -}}
-{{- end -}}
 {{- $mcpGatewayHelper := joinPath .chezmoi.homeDir ".codex/mcp-gateway-headers.py" -}}
 {{- $cfg = setValueAtPath "mcp_servers.mcp-gateway" (dict
       "enabled" true
