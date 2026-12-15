@@ -7,8 +7,9 @@
       "metrics_exporter" "none"
       "trace_exporter" "none"
       "log_user_prompt" false) $cfg -}}
-{{- /* The memini plugin pins its MCP server to localhost; use the remote server below instead. */ -}}
-{{- $cfg = setValueAtPath (list "plugins" "memini@memini" "mcp_servers" "memini" "enabled") false $cfg -}}
+{{- if hasKey $cfg "plugins" -}}
+{{- $_ := unset (get $cfg "plugins") "memini@memini" -}}
+{{- end -}}
 {{- $cfg = setValueAtPath (list "mcp_servers" "godot-ai") (dict
       "command" "/opt/homebrew/bin/uvx"
       "args" (list
@@ -34,6 +35,7 @@
       "tool_timeout_sec" 360) $cfg -}}
 {{- if hasKey $cfg "mcp_servers" -}}
 {{- $_ := unset (get $cfg "mcp_servers") "litellm_mcp" -}}
+{{- $_ := unset (get $cfg "mcp_servers") "memini" -}}
 {{- end -}}
 {{- $mcpGatewayKey := onepasswordRead "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY" -}}
 {{- $cfg = setValueAtPath "mcp_servers.mcp-gateway-ro" (dict
@@ -46,10 +48,4 @@
       "url" "https://mcp-rw.housefam.casa/mcp"
       "http_headers" (dict
         "Authorization" (printf "Bearer %s" $mcpGatewayKey))) $cfg -}}
-{{- /* The helper runs in the chat's working directory; the desktop app does not inherit fish environment variables. */ -}}
-{{- $cfg = setValueAtPath "mcp_servers.memini" (dict
-      "url" "https://memini.housefam.casa/mcp"
-      "http_headers_helper" (printf "'%s/.codex/memini-headers.py'" .chezmoi.homeDir)
-      "http_headers" (dict
-        "X-Memini-Home" "personal/cayce")) $cfg -}}
 {{- toToml $cfg -}}

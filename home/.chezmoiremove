@@ -1,3 +1,5 @@
+.codex/memini-headers.py
+.config/fish/conf.d/memini.fish
 .config/fish/functions/ms.fish
 .config/ghostty/themes
 .config/git/work_config
