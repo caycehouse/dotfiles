@@ -1,0 +1,32 @@
+{{- if (not .isWorkComputer) -}}
+#!/usr/bin/env python3
+import subprocess
+
+account = "{{ .chezmoi.username }}"
+service = "mcp.housefam.casa"
+
+
+def keychain_token():
+    result = subprocess.run(
+        ["/usr/bin/security", "find-generic-password", "-a", account, "-s", service, "-w"],
+        capture_output=True,
+    )
+    if result.returncode == 44:
+        return None
+    if result.returncode:
+        raise SystemExit(f"Cannot read {service} from Keychain.")
+    return result.stdout.strip()
+
+
+token = subprocess.check_output([
+    {{ lookPath "op" | default "op" | toJson }}, "read", "op://Kubernetes/mcp-gateway/MCP_GATEWAY_KEY"
+]).strip()
+if not token:
+    raise SystemExit("Empty MCP gateway token.")
+if token != keychain_token():
+    # Keep the token and its hex encoding out of process arguments.
+    command = f"add-generic-password -U -a {account} -s {service} -T /usr/bin/security -X {token.hex()}\n"
+    result = subprocess.run(["/usr/bin/security", "-i"], input=command.encode(), capture_output=True)
+    if result.returncode or keychain_token() != token:
+        raise SystemExit(f"Cannot save {service} in Keychain.")
+{{ end -}}

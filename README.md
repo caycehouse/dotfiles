@@ -1,8 +1,50 @@
 # dotfiles
 
-My dotfiles managed by [Chezmoi](https://www.chezmoi.io/).
+My [chezmoi](https://www.chezmoi.io/) configuration for macOS and Fedora.
 
-### Bash
+## Machines
+
+| Device | OS | Use | Shell |
+| --- | --- | --- | --- |
+| MacBook Air | macOS | Personal laptop | Fish |
+| Mac mini | macOS | Personal desktop and remote development | Fish |
+| Workstation | Fedora | Work | Fish |
+
+## Layout
+
+- [home/](home/) contains the dotfiles and templates.
+- [home/.chezmoiscripts/](home/.chezmoiscripts/) contains shared setup scripts and platform-specific scripts under `darwin/` and `linux/`.
+- [home/.chezmoiignore.tmpl](home/.chezmoiignore.tmpl) selects files and scripts by OS and work profile.
+
+## Bootstrap
+
+Set up the [SSH key](#ssh-and-git-signing) first, then run the [installer](install.sh) from an interactive terminal.
+
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/caycehouse/dotfiles/HEAD/install.sh)"
 ```
+
+The installer runs `chezmoi init` and `chezmoi apply`. Chezmoi detects the OS and saves the answer to the work computer prompt locally as `isWorkComputer`. On Fedora, select **yes** and enter the work email and Git server hostname.
+
+## SSH and Git signing
+
+Each machine uses its own Ed25519 key for authentication and signing. If you already have a key at `~/.ssh/id_ed25519`, keep it. Otherwise, run `ssh-keygen -t ed25519`, accept the default path and choose a passphrase.
+
+Load the key into the native SSH agent before signing.
+
+| OS | Command |
+| --- | --- |
+| macOS | `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` |
+| Fedora | `ssh-add ~/.ssh/id_ed25519` |
+
+Register **only the public key** (`~/.ssh/id_ed25519.pub`) with the Git provider for both authentication and signing.
+
+For local signature verification, add each new public key to [allowed_signers.tmpl](home/private_dot_ssh/allowed_signers.tmpl) and run `chezmoi apply`. Put personal keys above the work conditional and work keys inside it. Keep old keys to verify past commits.
+
+## Codex and MCP
+
+Only the personal Macs use Codex and the home MCP gateway. Enable 1Password CLI integration on each Mac. Every `chezmoi apply` checks the gateway token in 1Password and updates Keychain if needed. Codex reads the token from Keychain.
+
+## Notes
+
+This repo covers the machines listed above. Add configuration when a new use case arises.
