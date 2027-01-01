@@ -41,6 +41,12 @@ Register **only the public key** (`~/.ssh/id_ed25519.pub`) with the Git provider
 
 For local signature verification, add each new public key to [allowed_signers.tmpl](home/private_dot_ssh/allowed_signers.tmpl) and run `chezmoi apply`. Put personal keys above the work conditional and work keys inside it. Keep old keys to verify past commits.
 
+### Login on personal Macs
+
+Run the macOS command above once while unlocked to save the passphrase in Keychain. After `chezmoi apply`, the [LaunchAgent](home/private_Library/private_LaunchAgents/com.caycehouse.ssh-add.plist.tmpl) loads `~/.ssh/id_ed25519` into the native SSH agent at each graphical login. Apps with access to the agent can use the key for SSH and Git signing while the screen is locked.
+
+After your next login, run `ssh-add -T ~/.ssh/id_ed25519.pub` to test signing without creating a commit. Success is silent. If it fails, unlock the Mac, run the macOS command above and repeat the test.
+
 ## Codex and MCP
 
 Only the personal Macs use Codex and the home MCP gateway. Enable 1Password CLI integration on each Mac. Every `chezmoi apply` checks the gateway token in 1Password and updates Keychain if needed. Codex reads the token from Keychain.

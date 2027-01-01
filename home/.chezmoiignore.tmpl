@@ -18,6 +18,11 @@
 
 # Config-specific exclusions
 
+{{ if or (ne .chezmoi.os "darwin") .isWorkComputer }}
+Library
+Library/**
+{{ end }}
+
 {{ if (.isWorkComputer) }}
 .codex
 .codex/**
