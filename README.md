@@ -43,7 +43,7 @@ For local signature verification, add each new public key to [allowed_signers.tm
 
 ### Login on personal Macs
 
-Run the macOS command above once while unlocked to save the passphrase in Keychain. After `chezmoi apply`, the [LaunchAgent](home/private_Library/private_LaunchAgents/com.caycehouse.ssh-add.plist.tmpl) loads `~/.ssh/id_ed25519` into the native SSH agent at each graphical login. Apps with access to the agent can use the key for SSH and Git signing while the screen is locked.
+Run the macOS command above once while unlocked to save the passphrase in Keychain. After `chezmoi apply`, the [LaunchAgent](home/private_Library/private_LaunchAgents/com.caycehouse.ssh-add.plist.tmpl) loads `~/.ssh/id_ed25519` into the native SSH agent at graphical login. If Keychain is locked or the agent is unavailable, launchd retries failed attempts about every 30 seconds until the key loads. Apps with access to the agent can use the key for SSH and Git signing while the screen is locked.
 
 After your next login, run `ssh-add -T ~/.ssh/id_ed25519.pub` to test signing without creating a commit. Success is silent. If it fails, unlock the Mac, run the macOS command above and repeat the test.
 
