@@ -9,7 +9,7 @@
       "log_user_prompt" false) $cfg -}}
 {{- $cfg = setValueAtPath (list "mcp_servers" "godot-ai") (dict
       "command" "/opt/homebrew/bin/uvx"
-      "args" (list
+      "args" (dig "mcp_servers" "godot-ai" "args" (list
         "--isolated"
         "--no-config"
         "--no-env-file"
@@ -21,12 +21,12 @@
         "--default-index" "https://pypi.org/simple"
         "--find-links" "https://pypi.org/simple/godot-ai/"
         "--link-mode" "copy"
-        "--from" "godot-ai==4.2.1"
+        "--from" "godot-ai==4.6.2"
         "godot-ai"
         "attach"
         "--port" "8000"
         "--ws-port" "9500"
-        "--disable-telemetry")
+        "--disable-telemetry") $cfg)
       "enabled" true
       "startup_timeout_sec" 60
       "tool_timeout_sec" 360) $cfg -}}
